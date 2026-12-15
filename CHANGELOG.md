@@ -1,4 +1,8 @@
 # CHANGELOG
+## v0.5.5 (2026-12-15)
+
+- Update unrar to v7.30 (2026-12-11)
+
 ## v0.5.4 (2026-06-30)
 
 - Update unrar to v7.23 (2026-06-27)
