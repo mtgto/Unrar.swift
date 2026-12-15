@@ -1,4 +1,11 @@
 # CHANGELOG
+## v0.6.0 (unreleased)
+
+- Add `badPassword` and `largeDictionary` to `UnrarError`. These errors were reported as `unknown` before
+  - `badPassword` is only for RAR5 archives. A wrong password for RAR4 archives is still reported as `badData`
+- Add `isSolid` property to Archive
+- Update `unrar.h` to match unrar v7.30 (`RAR_DLL_VERSION` 11)
+
 ## v0.5.5 (2026-12-15)
 
 - Update unrar to v7.30 (2026-12-11)

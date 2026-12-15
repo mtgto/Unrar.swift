@@ -12,6 +12,7 @@ public struct Archive: Sendable {
     public let hasComment: Bool  // maximum comment size = 0x40000 (MAXCMTSIZE in rardefs.hpp)
     public let isHeaderEncrypted: Bool
     public let isFirstVolume: Bool
+    public let isSolid: Bool
 
     public init(path: String, password: String? = nil) throws {
         try self.init(fileURL: URL(fileURLWithPath: path), password: password)
@@ -40,6 +41,7 @@ public struct Archive: Sendable {
         self.hasComment = flags.Flags & UInt32(ROADF_COMMENT) != 0
         self.isHeaderEncrypted = flags.Flags & UInt32(ROADF_ENCHEADERS) != 0
         self.isFirstVolume = flags.Flags & UInt32(ROADF_FIRSTVOLUME) != 0
+        self.isSolid = flags.Flags & UInt32(ROADF_SOLID) != 0
     }
 
     public func entries() throws -> [Entry] {

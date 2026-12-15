@@ -252,6 +252,113 @@ final class ArchiveTests: XCTestCase {
         XCTAssertFalse(archive.isFirstVolume)
     }
 
+    func testExtractEncryptedV5WithPassword() throws {
+        guard let path = Bundle.module.path(forResource: "encrypted.v5", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path, password: "password")
+        let entries = try archive.entries()
+        let data = try archive.extract(entries[0])
+        XCTAssertEqual(String(data: data, encoding: .utf8), "# Unrar\n\nA description of this package.\n")
+    }
+
+    func testExtractEncryptedV5WithWrongPassword() throws {
+        guard let path = Bundle.module.path(forResource: "encrypted.v5", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path, password: "wrong")
+        let entries = try archive.entries()
+        do {
+            _ = try archive.extract(entries[0])
+            XCTFail()
+        } catch UnrarError.badPassword {
+            // ok
+        } catch {
+            XCTFail("\(error)")
+        }
+    }
+
+    func testExtractWholeEncryptedArchiveV5WithPassword() throws {
+        guard let path = Bundle.module.path(forResource: "encrypted-header.v5", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path, password: "password")
+        let entries = try archive.entries()
+        let data = try archive.extract(entries[0])
+        XCTAssertEqual(String(data: data, encoding: .utf8), "# Unrar\n\nA description of this package.\n")
+    }
+
+    func testEntriesFromWholeEncryptedArchiveV5WithWrongPassword() throws {
+        guard let path = Bundle.module.path(forResource: "encrypted-header.v5", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path, password: "wrong")
+        do {
+            _ = try archive.entries()
+            XCTFail()
+        } catch UnrarError.badPassword {
+            // ok
+        } catch {
+            XCTFail("\(error)")
+        }
+    }
+
+    // RAR4 has no password check value, so a wrong password is the same as broken data
+    func testExtractEncryptedV4WithWrongPassword() throws {
+        guard let path = Bundle.module.path(forResource: "encrypted", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path, password: "wrong")
+        let entries = try archive.entries()
+        do {
+            _ = try archive.extract(entries[0])
+            XCTFail()
+        } catch UnrarError.badData {
+            // ok
+        } catch {
+            XCTFail("\(error)")
+        }
+    }
+
+    func testExtractLargeDictionary() throws {
+        guard let path = Bundle.module.path(forResource: "large-dictionary", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        let archive = try Archive(path: path)
+        let entries = try archive.entries()
+        XCTAssertEqual(entries.count, 1)
+        do {
+            _ = try archive.extract(entries[0])
+            XCTFail()
+        } catch UnrarError.largeDictionary {
+            // ok
+        } catch {
+            XCTFail("\(error)")
+        }
+    }
+
+    func testIsSolid() throws {
+        guard let path = Bundle.module.path(forResource: "solid", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        XCTAssertTrue(try Archive(path: path).isSolid)
+    }
+
+    func testIsNotSolid() throws {
+        guard let path = Bundle.module.path(forResource: "test", ofType: "rar") else {
+            XCTFail()
+            return
+        }
+        XCTAssertFalse(try Archive(path: path).isSolid)
+    }
+
     static var allTests = [
         ("testOpenNotExistsArchive", testOpenNotExistsArchive),
         ("testOpenNotExistsArchiveWithPassword", testOpenNotExistsArchiveWithPassword),
@@ -269,5 +376,13 @@ final class ArchiveTests: XCTestCase {
         ("testExtractSfx", testExtractSfx),
         ("testVolume", testVolume),
         ("testVolumeNotFirst", testVolumeNotFirst),
+        ("testExtractEncryptedV5WithPassword", testExtractEncryptedV5WithPassword),
+        ("testExtractEncryptedV5WithWrongPassword", testExtractEncryptedV5WithWrongPassword),
+        ("testExtractWholeEncryptedArchiveV5WithPassword", testExtractWholeEncryptedArchiveV5WithPassword),
+        ("testEntriesFromWholeEncryptedArchiveV5WithWrongPassword", testEntriesFromWholeEncryptedArchiveV5WithWrongPassword),
+        ("testExtractEncryptedV4WithWrongPassword", testExtractEncryptedV4WithWrongPassword),
+        ("testExtractLargeDictionary", testExtractLargeDictionary),
+        ("testIsSolid", testIsSolid),
+        ("testIsNotSolid", testIsNotSolid),
     ]
 }
