@@ -1,5 +1,5 @@
 # CHANGELOG
-## v0.6.0 (unreleased)
+## v0.6.0 (2026-12-20)
 
 - Add `badPassword` and `largeDictionary` to `UnrarError`. These errors were reported as `unknown` before
   - `badPassword` is only for RAR5 archives. A wrong password for RAR4 archives is still reported as `badData`
